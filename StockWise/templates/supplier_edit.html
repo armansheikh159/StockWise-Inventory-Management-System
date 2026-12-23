@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Edit Supplier | StockWise{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">SUPPLIER MANAGEMENT</div>
+    <h1>Edit Supplier</h1>
+    <p>Update supplier and vendor contact information.</p>
+  </div>
+</div>
+<section class="panel form-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>{{ supplier['name'] }}</h2>
+      <p>Supplier code: {{ supplier['supplier_code'] }}</p>
+    </div>
+  </div>
+  <form method="post" class="form-grid">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {% for f in fields %}
+    <div class="form-field {% if f.wide %}wide{% endif %}">
+      <label for="{{ f.name }}">{{ f.label }}{% if f.required %}<span class="required">*</span>{% endif %}</label>
+      {% if f.type == 'textarea' %}
+      <textarea class="form-control" id="{{ f.name }}" name="{{ f.name }}" rows="3">{{ f.value or '' }}</textarea>
+      {% else %}
+      <input class="form-control" id="{{ f.name }}" name="{{ f.name }}" type="{{ f.type or 'text' }}" value="{{ f.value or '' }}" {% if f.required %}required{% endif %}>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <div class="form-actions wide">
+      <button class="btn btn-primary" type="submit">Save Changes</button>
+      <a class="btn btn-light" href="{{ url_for('suppliers') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

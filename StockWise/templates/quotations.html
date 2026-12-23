@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | StockWise{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PURCHASE MANAGEMENT</div><h1>{{ title }}</h1><p>{{ subtitle }}</p></div></div>
+<section class="panel form-panel quotation-panel">
+  <div class="panel-heading"><div><h2>New Supplier Quotation</h2><p>Enter supplier details, validity and item-wise pricing.</p></div><span class="panel-symbol">＋</span></div>
+  <form method="post" class="form-grid quotation-form" id="quotationForm">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="form-field"><label>Approved Purchase Requisition <span class="required">*</span></label><select class="form-select" name="pr_id" id="prSelect" required><option value="">Select approved PR...</option>{% for o in prs %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></div>
+    <div class="form-field"><label>Supplier <span class="required">*</span></label><select class="form-select" name="supplier_id" required><option value="">Select supplier...</option>{% for o in suppliers %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></div>
+    <div class="form-field"><label>Supplier Quotation Reference <span class="required">*</span></label><input class="form-control" name="quote_reference" placeholder="e.g. TECH/QTN/2026/045" required></div>
+    <div class="form-field"><label>Quotation Date <span class="required">*</span></label><input class="form-control" type="date" name="quotation_date" value="{{ today }}" required></div>
+    <div class="form-field"><label>Valid Until</label><input class="form-control" type="date" name="valid_until"></div>
+    <div class="form-field"><label>Delivery Time (days)</label><input class="form-control" type="number" name="delivery_days" min="0" value="0"></div>
+    <div class="form-field wide"><label>Quotation Items <span class="required">*</span></label>
+      <div class="table-responsive"><table class="table data-table quote-items"><thead><tr><th>Product (from selected PR)</th><th>Qty</th><th>Unit Price (৳)</th><th>Line Total (৳)</th><th></th></tr></thead><tbody id="quoteItems"></tbody></table></div>
+      <button class="btn btn-light" type="button" id="addQuoteItem">＋ Add Item</button>
+    </div>
+    <div class="form-field"><label>Commercial Terms / Notes</label><textarea class="form-control" name="terms" rows="3" placeholder="Warranty, payment terms, delivery conditions..."></textarea></div>
+    <div class="form-field total-box"><span>Calculated Total Quoted Amount</span><strong id="quoteTotal">৳0.00</strong></div>
+    <div class="form-actions wide"><button class="btn btn-primary" type="submit">Save Supplier Quotation</button></div>
+  </form>
+</section>
+<section class="panel table-panel quotation-records"><div class="panel-heading"><div><h2>Quotation Register & Comparison</h2><p>{{ rows|length }} quotation(s) recorded. Compare suppliers for the same PR.</p></div><span class="record-pill">{{ rows|length }} TOTAL</span></div><div class="table-responsive"><table class="table data-table"><thead><tr><th>Internal Ref.</th><th>Supplier Ref.</th><th>PR No.</th><th>Supplier</th><th>Quote Date</th><th>Valid Until</th><th>Items</th><th>Total (৳)</th><th>Delivery</th><th>Validity</th><th>Price Comparison</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.quotation_no }}</td><td>{{ r.quote_reference or '—' }}</td><td>{{ r.pr_no }}</td><td>{{ r.supplier }}</td><td>{{ r.quotation_date or '—' }}</td><td>{{ r.valid_until or '—' }}</td><td>{{ r.item_count }}</td><td>{{ r.quoted_total }}</td><td>{{ r.delivery_days }} days</td><td><span class="status-pill {% if r.validity=='Expired' %}status-bad{% else %}status-good{% endif %}">{{ r.validity }}</span></td><td>{% if r.price_position=='Lowest for PR' %}<span class="status-pill status-good">Lowest for PR</span>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="11" class="empty-state"><div class="empty-icon">▤</div><strong>No supplier quotations recorded yet.</strong><span>Saved quotations will appear here for comparison.</span></td></tr>{% endfor %}</tbody></table></div></section>
+<script id="prProductData" type="application/json">{{ products|tojson }}</script>
+<script>
+(()=>{const all=JSON.parse(document.getElementById('prProductData').textContent);const pr=document.getElementById('prSelect');const body=document.getElementById('quoteItems');const total=document.getElementById('quoteTotal');
+function products(){return all.filter(p=>String(p.pr_id)===String(pr.value));}
+function update(){let sum=0;body.querySelectorAll('tr').forEach(row=>{const q=parseFloat(row.querySelector('[name="quantity[]"]').value)||0;const u=parseFloat(row.querySelector('[name="unit_price[]"]').value)||0;const line=q*u;row.querySelector('.line-total').textContent='৳'+line.toFixed(2);sum+=line;});total.textContent='৳'+sum.toFixed(2);}
+function add(){const options=products();const tr=document.createElement('tr');const productCell=document.createElement('td');const select=document.createElement('select');select.className='form-select';select.name='product_id[]';select.required=true;const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Select product...';select.appendChild(placeholder);options.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=`${p.sku} — ${p.name} (PR Qty: ${p.quantity} ${p.unit})`;select.appendChild(o);});productCell.appendChild(select);tr.appendChild(productCell);tr.insertAdjacentHTML('beforeend',`<td><input class="form-control" name="quantity[]" type="number" min="0.001" step="0.001" required></td><td><input class="form-control" name="unit_price[]" type="number" min="0" step="0.01" required></td><td class="line-total">৳0.00</td><td><button class="btn btn-sm btn-outline-danger remove-line" type="button">Remove</button></td>`);body.appendChild(tr);tr.querySelectorAll('input').forEach(i=>i.addEventListener('input',update));tr.querySelector('.remove-line').addEventListener('click',()=>{tr.remove();update();});}
+pr.addEventListener('change',()=>{body.innerHTML='';add();update();});document.getElementById('addQuoteItem').addEventListener('click',()=>{if(!pr.value){alert('Select an approved PR first.');return;}add();});document.getElementById('quotationForm').addEventListener('submit',e=>{if(!body.querySelector('tr')){e.preventDefault();alert('Add at least one quotation item.');}});if(pr.value)add();})();
+</script>
+{% endblock %}

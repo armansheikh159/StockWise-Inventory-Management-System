@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Add Employee | StockWise{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">EMPLOYEE MANAGEMENT</div><h1>Add Employee</h1><p>Enter employee information below.</p></div></div>
+<section class="panel form-panel" style="max-width:100%;"><div class="panel-heading"><div><h2>Employee Information</h2><p>Fields marked with * are required.</p></div><span class="panel-symbol">＋</span></div>
+<form method="post" class="form-grid"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="form-field"><label for="employee_code">Employee ID (optional)</label><input class="form-control" id="employee_code" name="employee_code" type="text" placeholder="Auto-generated if left blank"></div>
+<div class="form-field"><label for="full_name">Employee Name<span class="required">*</span></label><input class="form-control" id="full_name" name="full_name" type="text" required></div>
+<div class="form-field"><label for="department">Department<span class="required">*</span></label><input class="form-control" id="department" name="department" type="text" required></div>
+<div class="form-field"><label for="designation">Designation</label><input class="form-control" id="designation" name="designation" type="text"></div>
+<div class="form-field"><label for="phone">Phone</label><input class="form-control" id="phone" name="phone" type="text"></div>
+<div class="form-field"><label for="email">Email</label><input class="form-control" id="email" name="email" type="email"></div>
+<div class="form-actions wide"><button class="btn btn-primary" type="submit">Save Employee</button><a class="btn btn-light" href="{{ url_for('employees') }}">Cancel</a></div></form></section>
+{% endblock %}

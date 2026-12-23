@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">STOCKWISE WORKSPACE</div><h1>{{ title }}</h1><p>{{ subtitle }}</p></div></div>
+{% if fields %}
+<section class="panel form-panel"><div class="panel-heading"><div><h2>{{ 'Add / Record' if form_action else 'Details' }}</h2><p>Enter the information below and save.</p></div></div>
+<form method="post" action="{{ form_action }}" class="entry-form">
+{% for f in fields %}
+<div class="form-field {% if f.type=='checkbox' %}check-field{% endif %}">
+<label for="{{ f.name }}">{{ f.label }}{% if f.required %}<em>*</em>{% endif %}</label>
+{% if f.type=='select' %}<select id="{{ f.name }}" name="{{ f.name }}" class="form-select" {% if f.required %}required{% endif %}><option value="">Select {{ f.label }}</option>{% for val,label in f.options %}<option value="{{ val }}">{{ label }}</option>{% endfor %}</select>
+{% elif f.type=='checkbox' %}<input type="checkbox" id="{{ f.name }}" name="{{ f.name }}" value="1" {% if f.value=='1' %}checked{% endif %}>
+{% elif f.type=='textarea' %}<textarea id="{{ f.name }}" name="{{ f.name }}" class="form-control" {% if f.required %}required{% endif %}>{{ f.value }}</textarea>
+{% else %}<input id="{{ f.name }}" name="{{ f.name }}" type="{{ f.type }}" value="{{ f.value }}" class="form-control" {% if f.required %}required{% endif %} {% if f.type=='number' %}step="any"{% endif %}>{% endif %}
+</div>
+{% endfor %}
+<div class="form-submit"><button class="btn-primary-custom" type="submit">Save Record</button></div>
+</form></section>
+{% endif %}
+{% if actions %}<section class="panel action-panel"><div class="panel-heading"><div><h2>Pending Actions</h2><p>Available actions for the records listed below.</p></div></div><div class="action-list">{% for a in actions %}<a class="action-link {{ a.style }}" href="{{ a.url }}">{{ a.label }}</a>{% endfor %}</div></section>{% endif %}
+<section class="panel table-panel"><div class="panel-heading"><div><h2>{{ title }} Records</h2><p>{{ rows|length }} record(s) found</p></div></div>
+{% if rows %}<div class="table-responsive"><table class="table data-table"><thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}{% if row_actions %}<th>Actions</th>{% endif %}</tr></thead><tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value if value is not none else '—' }}</td>{% endfor %}{% if row_actions %}<td class="row-action-cell">{% for a in row_actions[loop.index0] %}<a class="action-link {{ a.style }}" href="{{ a.url }}">{{ a.label }}</a>{% endfor %}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state">{{ empty }}</div>{% endif %}
+</section>
+{% endblock %}

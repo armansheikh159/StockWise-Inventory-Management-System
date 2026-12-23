@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Add Product | StockWise{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">INVENTORY MANAGEMENT</div><h1>{{ title }}</h1><p>{{ subtitle }}</p></div></div>
+<section class="panel form-panel" style="max-width:900px">
+  <div class="panel-heading"><div><h2>Product Information</h2><p>Complete the details below to add a new product.</p></div><span class="panel-symbol">＋</span></div>
+  <form method="post" class="form-grid">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {% for f in fields %}
+    <div class="form-field {% if f.wide %}wide{% endif %}">
+      <label for="{{ f.name }}">{{ f.label }}{% if f.required %}<span class="required">*</span>{% endif %}</label>
+      {% if f.type == 'select' %}
+        <select class="form-select" id="{{ f.name }}" name="{{ f.name }}" {% if f.required %}required{% endif %}>
+          <option value="">Select...</option>
+          {% for o in f.options %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}
+        </select>
+      {% else %}
+        <input class="form-control" id="{{ f.name }}" name="{{ f.name }}" type="{{ f.type or 'text' }}" value="{{ f.value or '' }}" {% if f.step %}step="{{ f.step }}"{% endif %} {% if f.required %}required{% endif %}>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <div class="form-actions wide"><button class="btn btn-primary" type="submit">Save Product</button><a class="btn btn-light" href="{{ url_for('products') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

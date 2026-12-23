@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">SETTINGS</div><h1>Create User Account</h1><p>Create a new StockWise user account.</p></div></div>
+<section class="panel form-panel" style="max-width:100%;"><div class="panel-heading"><div><h2>User Information</h2><p>Enter the details for the new account.</p></div><span class="panel-symbol">＋</span></div>
+<form method="post" class="form-grid" autocomplete="off"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="form-field"><label>Full Name<span class="required">*</span></label><input class="form-control" name="full_name" value="" placeholder="Enter full name" autocomplete="off" required></div>
+<div class="form-field"><label>Username<span class="required">*</span></label><input class="form-control" name="username" value="" placeholder="Create username" autocomplete="off" required></div>
+<div class="form-field"><label>Password<span class="required">*</span></label><input class="form-control" type="password" name="password" value="" placeholder="Create password" minlength="8" autocomplete="new-password" required><small>At least 8 characters.</small></div>
+<div class="form-field"><label>Role<span class="required">*</span></label><select class="form-select" name="role" required><option value="Employee" selected>Employee</option><option value="Admin">Admin</option><option value="Purchase">Purchase</option><option value="Store">Store</option><option value="Viewer">Viewer</option></select></div>
+<div class="form-actions wide"><button class="btn btn-primary" type="submit">Create Account</button></div></form></section>
+{% endblock %}

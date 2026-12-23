@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}{{ code }} | StockWise{% endblock %}{% block content %}<section class="panel error-panel"><div class="error-code">{{ code }}</div><h1>Unable to open this page</h1><p>{{ message }}</p><a class="btn btn-primary" href="{{ url_for('home') }}">Return Home</a></section>{% endblock %}

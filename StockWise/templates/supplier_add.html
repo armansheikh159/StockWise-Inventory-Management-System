@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Add Supplier | StockWise{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">SUPPLIER MANAGEMENT</div><h1>Add Supplier</h1><p>Enter the supplier or vendor information below.</p></div></div>
+<section class="panel form-panel" style="max-width:100%;"><div class="panel-heading"><div><h2>Supplier Information</h2><p>Fields marked with * are required.</p></div><span class="panel-symbol">＋</span></div>
+<form method="post" class="form-grid"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="form-field"><label for="supplier_code">Supplier Code (optional)</label><input class="form-control" id="supplier_code" name="supplier_code" type="text" placeholder="Auto-generated if left blank"></div>
+<div class="form-field"><label for="name">Supplier / Vendor Name<span class="required">*</span></label><input class="form-control" id="name" name="name" type="text" required></div>
+<div class="form-field"><label for="contact_person">Contact Person</label><input class="form-control" id="contact_person" name="contact_person" type="text"></div>
+<div class="form-field"><label for="phone">Phone</label><input class="form-control" id="phone" name="phone" type="text"></div>
+<div class="form-field"><label for="email">Email</label><input class="form-control" id="email" name="email" type="email"></div>
+<div class="form-field"><label for="tax_id">Trade License / Tax ID</label><input class="form-control" id="tax_id" name="tax_id" type="text"></div>
+<div class="form-field wide"><label for="address">Address</label><input class="form-control" id="address" name="address" type="text"></div>
+<div class="form-field wide"><label for="notes">Notes</label><textarea class="form-control" id="notes" name="notes" rows="3"></textarea></div>
+<div class="form-actions wide"><button class="btn btn-primary" type="submit">Save Supplier</button><a class="btn btn-light" href="{{ url_for('suppliers') }}">Cancel</a></div></form></section>
+{% endblock %}

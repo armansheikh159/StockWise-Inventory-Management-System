@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">SECURITY SETTINGS</div><h1>Edit User Account</h1><p>Update the selected user account details.</p></div></div>
+<section class="panel form-panel" style="max-width:100%;"><div class="panel-heading"><div><h2>Account Details</h2><p>Update name, username, role and account status.</p></div></div>
+<form method="post" class="form-grid"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<div class="form-field"><label>Full Name<span class="required">*</span></label><input class="form-control" name="full_name" value="{{ user.full_name }}" required></div>
+<div class="form-field"><label>Username<span class="required">*</span></label><input class="form-control" name="username" value="{{ user.username }}" required></div>
+<div class="form-field"><label>Role<span class="required">*</span></label><select class="form-select" name="role">{% for role in ['Admin','Purchase','Store','Employee','Viewer'] %}<option value="{{ role }}" {% if user.role==role %}selected{% endif %}>{{ role }}</option>{% endfor %}</select></div>
+<div class="form-field"><label>Account Status</label><select class="form-select" name="is_active"><option value="1" {% if user.is_active %}selected{% endif %}>Active</option><option value="0" {% if not user.is_active %}selected{% endif %}>Inactive</option></select></div>
+<div class="form-actions wide"><button class="btn btn-primary" type="submit">Save Changes</button><a class="btn btn-light" href="{{ url_for('user_accounts') }}">Cancel</a></div></form></section>
+{% endblock %}
